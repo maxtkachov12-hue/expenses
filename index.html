@@ -141,6 +141,7 @@ input[type=number],input[type=text],input[type=date],select{min-height:52px}
 <div class="wrap">
   <div class="card" id="warn" style="display:none;background:#fff3cd;color:#5c4400;font-size:14px"></div>
   <div class="month"><button id="prev" aria-label="Назад">‹</button><h1 id="mname"></h1><button id="next" aria-label="Вперёд">›</button><button id="bMore" aria-label="Меню">⋯</button></div>
+  <div class="card" id="hsBanner" style="display:none;align-items:center;gap:10px;padding:12px 14px"><div style="flex:1;font-size:14px;line-height:1.35">📲 Добавьте «Расходы» на главный экран, чтобы открывать как приложение</div><button id="hsAdd" class="save" style="border:0;border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;cursor:pointer">Добавить</button><button id="hsX" class="ib" aria-label="Скрыть">✕</button></div>
   <div id="mv">
   <div class="card hero">
     <small id="heroL">Потрачено</small>
@@ -610,7 +611,7 @@ window.addEventListener('appinstalled',()=>{$('bInst').style.display='none'});
 $('bInst').onclick=async()=>{
   if(TG&&TG.addToHomeScreen){TG.addToHomeScreen();return}
   if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;return}
-  alert('Откройте меню браузера ⋮ и выберите «Добавить на главный экран» (Android) или «Установить приложение» (Chrome/Edge на компьютере).');
+  alert(TG?'В Telegram нажмите ⋮ (три точки) в правом верхнем углу этого окна и выберите «Добавить на главный экран».':'Откройте меню браузера ⋮ и выберите «Добавить на главный экран» или «Установить приложение».');
 };
 $('bMore').onclick=()=>$('mdlg').showModal();
 $('mClose').onclick=()=>$('mdlg').close();
@@ -620,7 +621,12 @@ $('mdlg').addEventListener('click',e=>{
   if(b&&['bCats','bRec','bBackup','bCsv','bInst','bLink','bRestore'].includes(b.id))setTimeout(()=>$('mdlg').close(),0);
 });
 ['cdlg','rdlg'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).close()}));
-if((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||(TG&&!TG.addToHomeScreen))$('bInst').style.display='none';
+const standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+if(standalone)$('bInst').style.display='none';
+function hsBanner(){let d=false;try{d=localStorage.getItem('hs_off')==='1'}catch(e){}$('hsBanner').style.display=(standalone||d)?'none':'flex'}
+$('hsAdd').onclick=()=>$('bInst').onclick();
+$('hsX').onclick=()=>{try{localStorage.setItem('hs_off','1')}catch(e){}hsBanner()};
+hsBanner();
 if(TG){['bCsv','bBackup','bRestore'].forEach(i=>$(i).style.display='none')}
 render();status();applyRec();
 </script>
