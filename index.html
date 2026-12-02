@@ -2,8 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#2f7d5b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Расходы">
+<link rel="manifest" id="mf">
+<link rel="icon" id="ic" type="image/png">
+<link rel="apple-touch-icon" id="ati">
 <title>Мои расходы</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -14,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-ap
 .wrap{max-width:560px;margin:0 auto;padding:12px 12px 100px}
 .month{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
 .month button{background:none;border:0;color:var(--text);font-size:26px;padding:6px 14px;cursor:pointer}
-.month h1{font-size:19px;margin:0;text-transform:capitalize}
+.month h1{font-size:19px;margin:0}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .bal{text-align:center}
 .bal small{color:var(--mute)}
@@ -95,13 +101,46 @@ input[type=number],input[type=text],input[type=date]{width:100%;padding:12px;bor
 .btns{display:flex;gap:8px;margin-top:6px}
 .btns button{flex:1;padding:13px;border-radius:12px;border:0;font-size:16px;font-weight:600;cursor:pointer}
 .save{background:var(--accent);color:#fff}.cancel{background:var(--bg);color:var(--text)}.del{background:none;color:var(--red);flex:0 0 auto!important}
+
+/* ===== мобильный формат ===== */
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+*{touch-action:manipulation}
+.wrap{padding:0 12px calc(110px + env(safe-area-inset-bottom))}
+.month{position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0;margin:0 0 6px}
+.month h1{flex:1;text-align:center}
+.month button{min-width:46px;min-height:46px;padding:0 8px}
+.item{padding:14px;min-height:60px}
+.item .n{max-width:52vw}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:560px;margin:0 auto;display:flex;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.nav>button{flex:1;background:none;border:0;color:var(--mute);font-size:12px;padding:4px 0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.nav>button span{font-size:22px;line-height:1}
+.nav>button.on{color:var(--accent);font-weight:700}
+.nav>button.plus{flex:0 0 66px;width:66px;height:66px;min-height:66px;margin:-30px 14px 0;border-radius:50%;background:var(--accent);color:#fff;font-size:38px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+dialog{width:100%;max-width:560px;margin:auto auto 0;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+form{padding:16px 16px 0}
+.pad{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.btns{position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-top:4px}
+.btns button{min-height:52px}
+input[type=number],input[type=text],input[type=date],select{min-height:52px}
+.opts label{padding:14px 6px;min-height:50px}
+.seg label{padding:12px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.chips span{padding:12px 8px;border-radius:12px;font-size:14px;text-align:center;min-height:46px;display:flex;align-items:center;justify-content:center}
+.chips span.on{border-color:var(--accent);background:var(--card);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.rchips{display:flex;gap:8px;margin-top:8px}
+.rchips span{flex:1;text-align:center;padding:11px 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px;cursor:pointer}
+.tools{margin:0;text-align:left}
+.tools button{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:15px 14px;font-size:16px;color:var(--text);text-align:left;border:1px solid var(--line);border-radius:14px;min-height:54px}
+.tools .tag{margin:12px 2px 0!important;line-height:1.5}
+.ib{min-width:44px;min-height:44px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card" id="warn" style="display:none;background:#fff3cd;color:#5c4400;font-size:14px"></div>
-  <div class="month"><button id="prev">‹</button><h1 id="mname"></h1><button id="next">›</button></div>
-  <div class="vtabs"><button id="tM" class="on">Месяц</button><button id="tC">Сравнение</button></div>
+  <div class="month"><button id="prev" aria-label="Назад">‹</button><h1 id="mname"></h1><button id="next" aria-label="Вперёд">›</button><button id="bMore" aria-label="Меню">⋯</button></div>
   <div id="mv">
   <div class="card hero">
     <small id="heroL">Потрачено</small>
@@ -122,18 +161,24 @@ input[type=number],input[type=text],input[type=date]{width:100%;padding:12px;bor
     <div class="card"><h2>По месяцам</h2><table id="mtab"></table></div>
     <div class="card"><h2 id="ctitle">Категории: сравнение</h2><table id="ctab"></table></div>
   </div>
+</div>
+<nav class="nav"><button id="tM" class="on"><span>📊</span>Месяц</button><button class="plus" id="fab" aria-label="Добавить запись">+</button><button id="tC"><span>📈</span>Сравнение</button></nav>
+
+<dialog id="mdlg"><div class="pad">
+  <h2 style="font-size:18px;color:var(--text)">Меню</h2>
   <div class="tools">
     <button id="bCsv">⬇ Excel (CSV)</button>
     <button id="bCats">🏷 Категории</button>
     <button id="bRec">🔁 Постоянные траты</button>
+    <button id="bInst">📲 Добавить на главный экран</button>
     <button id="bLink" style="display:none">📎 Автосохранение в файл</button>
     <button id="bBackup">💾 Резервная копия</button>
     <button id="bRestore">📂 Восстановить</button>
     <div class="tag" id="status" style="margin:10px 0 0"></div>
     <input type="file" id="file" accept=".json" hidden>
   </div>
-</div>
-<button class="fab" id="fab" aria-label="Добавить">+</button>
+  <div class="btns"><button type="button" class="cancel" id="mClose">Закрыть</button></div>
+</div></dialog>
 
 <dialog id="cdlg"><div class="pad">
   <h2 style="font-size:18px;color:var(--text)">Категории</h2>
@@ -176,7 +221,7 @@ input[type=number],input[type=text],input[type=date]{width:100%;padding:12px;bor
       <div id="conv" style="font-size:22px;font-weight:700;margin-top:8px"></div></div>
     <div class="f"><label>Категория</label><input type="text" id="cat" placeholder="Например: Продукты" required autocomplete="off"><div class="chips" id="chips"></div></div>
     <div class="f"><label>Заметка</label><input type="text" id="note" placeholder="На что потратил / откуда пришло"></div>
-    <div class="f"><label>Дата операции</label><input type="date" id="date" required></div>
+    <div class="f"><label>Дата операции</label><input type="date" id="date" required><div class="rchips" id="dchips"><span data-d="0">Сегодня</span><span data-d="-1">Вчера</span><span data-d="-2">Позавчера</span></div></div>
     <div class="btns">
       <button type="button" class="del" id="del">🗑</button>
       <button type="button" class="cancel" id="cancel">Отмена</button>
@@ -216,7 +261,7 @@ async function writeFile(){
 // ---------- облако Telegram (синхронизация между устройствами) ----------
 const TG=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
 const CS=(TG&&TG.CloudStorage&&(!TG.isVersionAtLeast||TG.isVersionAtLeast('6.9')))?TG.CloudStorage:null;
-if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#2f7d5b')}catch(e){}}
+if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#2f7d5b');if(TG.disableVerticalSwipes)TG.disableVerticalSwipes()}catch(e){}}
 const csSet=(k,v)=>new Promise(res=>CS.setItem(k,v,e=>res(!e)));
 const csGet=k=>new Promise(res=>CS.getItem(k,(e,v)=>res(e?null:v)));
 const csKeys=()=>new Promise(res=>CS.getKeys((e,k)=>res(e?[]:k)));
@@ -263,7 +308,7 @@ function status(){
     w.innerHTML='⚠️ <b>Браузер не даёт сохранять данные в этом режиме</b> — после закрытия записи пропадут. Откройте файл через Chrome (меню ⋮ → «Открыть в Chrome» / откройте файл на компьютере двойным щелчком) и не используйте режим инкогнито или встроенный просмотр файлов. Пока что делайте «Резервную копию» после каждой записи.';return}
   w.style.background='#fff3cd';w.style.color='#5c4400';
   const old=!db.lastBackup||Date.now()-db.lastBackup>7*864e5;
-  if(db.items.length>=3&&old&&!(fh&&fileOk)&&!(CS&&cloudState==='ok')){w.style.display='block';w.innerHTML='⚠️ Давно не было резервной копии. '+(window.showSaveFilePicker?'Включите «Автосохранение в файл» внизу':'Нажмите «Резервная копия» внизу')+', чтобы данные не пропали.'}
+  if(db.items.length>=3&&old&&!(fh&&fileOk)&&!(CS&&cloudState==='ok')){w.style.display='block';w.innerHTML='⚠️ Давно не было резервной копии. '+(window.showSaveFilePicker?'Включите «Автосохранение в файл» в меню ⋯':'Нажмите «Резервная копия» в меню ⋯')+', чтобы данные не пропали.'}
   else w.style.display='none';
 }
 (async()=>{
@@ -309,12 +354,12 @@ function renderCompare(){
   $('ctab').innerHTML=cats.length?'<tr><th>Категория</th><th>Прошлый</th><th>Этот</th><th>Δ</th></tr>'+cats.map(c=>{const a=pr.by[c]||0,b=cur.by[c]||0;return `<tr><td>${emo(c)} ${esc(c)}</td><td>${a?fmt(a).replace(' €',''):'—'}</td><td>${b?fmt(b).replace(' €',''):'—'}</td><td>${sgn(b-a)}</td></tr>`}).join(''):'<tr><td style="color:var(--mute)">Нет расходов</td></tr>';
 }
 let tab='m';
-function setTab(t){tab=t;$('mv').style.display=t==='m'?'block':'none';$('cv').style.display=t==='c'?'block':'none';$('tM').className=t==='m'?'on':'';$('tC').className=t==='c'?'on':'';$('fab').style.display=t==='m'?'block':'none'}
+function setTab(t){tab=t;$('mv').style.display=t==='m'?'block':'none';$('cv').style.display=t==='c'?'block':'none';$('tM').className=t==='m'?'on':'';$('tC').className=t==='c'?'on':''}
 $('tM').onclick=()=>setTab('m');$('tC').onclick=()=>setTab('c');
 $('chart').onclick=e=>{const c=e.target.closest('.col');if(c){const[y,m]=c.dataset.k.split('-');view=new Date(+y,+m-1,1);render()}};
 function render(){
   const pre=`${view.getFullYear()}-${pad(view.getMonth()+1)}`;
-  $('mname').textContent=view.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  {const mn=view.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(/\s*г\.?$/,'');$('mname').textContent=mn.charAt(0).toUpperCase()+mn.slice(1)}
   const items=db.items.filter(i=>i.date.startsWith(pre)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   let inc=0,exp=0;const by={},ba={};
   items.forEach(i=>{if(i.type==='inc')inc+=i.amount;else{exp+=i.amount;by[i.cat]=(by[i.cat]||0)+i.amount;ba[i.acc]=(ba[i.acc]||0)+i.amount}});
@@ -354,7 +399,8 @@ function chips(){
   const t=document.querySelector('input[name=type]:checked').value;
   const used=[...new Set(db.items.filter(i=>i.type===t).map(i=>i.cat))];
   const all=[...new Set([...db.cats[t],...used])];
-  $('chips').innerHTML=all.map(c=>`<span data-c="${esc(c)}">${emo(c)} ${esc(c)}</span>`).join('')+'<span data-new="1">＋ Новая</span>';
+  const cur=$('cat').value.trim();
+  $('chips').innerHTML=all.map(c=>`<span data-c="${esc(c)}" class="${c===cur?'on':''}">${emo(c)} ${esc(c)}</span>`).join('')+'<span data-new="1">＋ Новая</span>';
 }
 function openForm(id){
   editId=id||null;
@@ -384,8 +430,10 @@ $('chips').onclick=e=>{
     const n=(prompt('Название новой категории')||'').trim();if(!n)return;
     const t=document.querySelector('input[name=type]:checked').value;
     if(!db.cats[t].includes(n))db.cats[t].push(n);save();$('cat').value=n;chips();
-  }else $('cat').value=sp.dataset.c;
+  }else{$('cat').value=sp.dataset.c;chips()}
 };
+$('cat').addEventListener('input',()=>chips());
+$('dchips').onclick=e=>{const sp=e.target.closest('span');if(!sp)return;const d=new Date();d.setDate(d.getDate()+(+sp.dataset.d));$('date').value=ymd(d)};
 document.querySelectorAll('input[name=type]').forEach(r=>r.onchange=chips);
 const getAcc=()=>document.querySelector('input[name=acc]:checked').value;
 const getCcy=()=>document.querySelector('input[name=ccy]:checked').value;
@@ -538,6 +586,41 @@ $('bLink').onclick=async()=>{
     fh=h;await idbSet('fh',h);db.lastBackup=Date.now();save();render();
   }catch(e){if(e&&e.name!=='AbortError')alert('Не получилось подключить файл')}
 };
+// ----- иконка и установка на главный экран -----
+function mkIcon(sz){
+  const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');
+  x.fillStyle='#2f7d5b';x.fillRect(0,0,sz,sz);
+  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+  x.font=`700 ${Math.round(sz*0.52)}px system-ui,"Segoe UI",Roboto,Arial,sans-serif`;
+  x.fillText('€',sz/2,sz/2+sz*0.03);
+  return c.toDataURL('image/png');
+}
+try{
+  const i192=mkIcon(192),i512=mkIcon(512);
+  $('ic').href=i192;$('ati').href=mkIcon(180);
+  if(location.protocol.indexOf('http')===0){
+    const base=location.origin+location.pathname.replace(/[^/]*$/,'');
+    const mf={name:'Мои расходы',short_name:'Расходы',start_url:base,scope:base,display:'standalone',background_color:'#f4f6f5',theme_color:'#2f7d5b',lang:'ru',icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+    $('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+  }
+}catch(e){}
+let dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+window.addEventListener('appinstalled',()=>{$('bInst').style.display='none'});
+$('bInst').onclick=async()=>{
+  if(TG&&TG.addToHomeScreen){TG.addToHomeScreen();return}
+  if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;return}
+  alert('Откройте меню браузера ⋮ и выберите «Добавить на главный экран» (Android) или «Установить приложение» (Chrome/Edge на компьютере).');
+};
+$('bMore').onclick=()=>$('mdlg').showModal();
+$('mClose').onclick=()=>$('mdlg').close();
+$('mdlg').addEventListener('click',e=>{
+  if(e.target===$('mdlg')){$('mdlg').close();return}
+  const b=e.target.closest('button');
+  if(b&&['bCats','bRec','bBackup','bCsv','bInst','bLink','bRestore'].includes(b.id))setTimeout(()=>$('mdlg').close(),0);
+});
+['cdlg','rdlg'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).close()}));
+if((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||(TG&&!TG.addToHomeScreen))$('bInst').style.display='none';
 if(TG){['bCsv','bBackup','bRestore'].forEach(i=>$(i).style.display='none')}
 render();status();applyRec();
 </script>
