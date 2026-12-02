@@ -132,6 +132,21 @@ input[type=number],input[type=text],input[type=date],select{min-height:52px}
 .rchips{display:flex;gap:8px;margin-top:8px}
 .rchips span{flex:1;text-align:center;padding:11px 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px;cursor:pointer}
 .tools{margin:0;text-align:left}
+html:has(dialog[open]){overflow:hidden}
+body{overscroll-behavior:none}
+#dlg{height:min(92vh,760px);height:min(92dvh,760px);overflow:hidden}
+#dlg[open]{display:flex;flex-direction:column}
+#form{display:flex;flex-direction:column;flex:1;min-height:0;padding:0}
+#form .seg{margin:14px 16px 8px;flex:0 0 auto}
+.fbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+#form .btns{flex:0 0 auto;margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ncrow{display:flex;gap:8px;margin-top:10px}
+#ncE{width:64px;flex:0 0 64px;text-align:center;font-size:26px;padding:6px}
+#ncN{flex:1;min-width:0}
+#ncOk{flex:0 0 auto;border:0;border-radius:12px;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer;min-height:52px}
+.emopick{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}
+.emopick span{font-size:24px;text-align:center;padding:8px 0;border-radius:10px;cursor:pointer;background:var(--bg)}
+.emopick span.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .tools button{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:15px 14px;font-size:16px;color:var(--text);text-align:left;border:1px solid var(--line);border-radius:14px;min-height:54px}
 .tools .tag{margin:12px 2px 0!important;line-height:1.5}
 .ib{min-width:44px;min-height:44px}
@@ -211,6 +226,7 @@ input[type=number],input[type=text],input[type=date],select{min-height:52px}
       <label><input type="radio" name="type" value="exp" checked><span>Расход</span></label>
       <label><input type="radio" name="type" value="inc"><span>Доход</span></label>
     </div>
+    <div class="fbody">
     <div class="f"><label>Способ оплаты</label><div class="opts" id="accOpts"></div></div>
     <div class="f" id="ccyRow"><div class="opts" id="ccyOpts">
       <label><input type="radio" name="ccy" value="EUR" checked><span>€ Евро</span></label>
@@ -220,9 +236,12 @@ input[type=number],input[type=text],input[type=date],select{min-height:52px}
       <div style="display:flex;gap:8px"><input type="number" id="rate" step="0.0001" min="0" inputmode="decimal"><button type="button" id="rateBtn" class="cancel" style="flex:0 0 auto;border:0;border-radius:12px;padding:0 14px;font-size:20px;cursor:pointer" title="Обновить курс">⟳</button></div>
       <div class="tag" id="rateInfo" style="margin-top:4px"></div>
       <div id="conv" style="font-size:22px;font-weight:700;margin-top:8px"></div></div>
-    <div class="f"><label>Категория</label><input type="text" id="cat" placeholder="Например: Продукты" required autocomplete="off"><div class="chips" id="chips"></div></div>
+    <div class="f"><label>Категория</label><input type="text" id="cat" placeholder="Например: Продукты" required autocomplete="off"><div class="chips" id="chips"></div>
+      <div id="newCat" style="display:none"><div class="ncrow"><input type="text" id="ncE" maxlength="8" value="🏷️" aria-label="Смайлик" autocomplete="off"><input type="text" id="ncN" placeholder="Название категории" autocomplete="off" enterkeyhint="done"><button type="button" id="ncOk" class="save">Готово</button></div>
+      <div class="emopick" id="emoPick"></div></div></div>
     <div class="f"><label>Заметка</label><input type="text" id="note" placeholder="На что потратил / откуда пришло"></div>
     <div class="f"><label>Дата операции</label><input type="date" id="date" required><div class="rchips" id="dchips"><span data-d="0">Сегодня</span><span data-d="-1">Вчера</span><span data-d="-2">Позавчера</span></div></div>
+    </div>
     <div class="btns">
       <button type="button" class="del" id="del">🗑</button>
       <button type="button" class="cancel" id="cancel">Отмена</button>
@@ -418,7 +437,7 @@ function openForm(id){
   const isU=!!(it&&it.uah);
   document.querySelector(`input[name=ccy][value=${isU?'UAH':'EUR'}]`).checked=true;
   if(isU){$('amount').value=it.uah;$('rate').value=it.rate}else{$('rate').value=db.rate||''}
-  syncForm();chips();$('dlg').showModal();
+  syncForm();$('newCat').style.display='none';chips();$('dlg').showModal();$('dlg').querySelector('.fbody').scrollTop=0;
   if(!isU&&!it)loadRate();
   if(!it)setTimeout(()=>$('amount').focus(),50);
 }
@@ -427,12 +446,30 @@ $('cancel').onclick=()=>$('dlg').close();
 $('del').onclick=()=>{if(confirm('Удалить запись?')){db.items=db.items.filter(i=>i.id!==editId);save();$('dlg').close();render()}};
 $('chips').onclick=e=>{
   const sp=e.target.closest('span');if(!sp)return;
-  if(sp.dataset.new){
-    const n=(prompt('Название новой категории')||'').trim();if(!n)return;
-    const t=document.querySelector('input[name=type]:checked').value;
-    if(!db.cats[t].includes(n))db.cats[t].push(n);save();$('cat').value=n;chips();
-  }else{$('cat').value=sp.dataset.c;chips()}
+  if(sp.dataset.new){openNew();return}
+  $('newCat').style.display='none';$('cat').value=sp.dataset.c;chips();
 };
+const EMOS=['🛒','🍔','☕','🚕','🏠','💊','👕','🎮','📱','🎁','✈️','🐶','💇','🎓','🏋️','🔧','🍷','🚬','📚','🎬','⛽','💡','👶','💰'];
+let ncEmo='🏷️';
+const firstG=x=>{x=(x||'').trim();if(!x)return'';try{return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(x)][0].segment}catch(e){return Array.from(x)[0]}};
+function openNew(){
+  ncEmo='🏷️';$('ncE').value=ncEmo;$('ncN').value='';
+  $('emoPick').innerHTML=EMOS.map(e=>`<span>${e}</span>`).join('');
+  $('newCat').style.display='block';
+  setTimeout(()=>{$('newCat').scrollIntoView({block:'center',behavior:'smooth'});$('ncN').focus()},50);
+}
+$('emoPick').onclick=e=>{const sp=e.target.closest('span');if(!sp)return;ncEmo=sp.textContent;$('ncE').value=ncEmo;[...$('emoPick').children].forEach(c=>c.classList.toggle('on',c===sp))};
+$('ncE').addEventListener('input',()=>{const g=firstG($('ncE').value);if(g){ncEmo=g;$('ncE').value=g}});
+$('ncE').addEventListener('focus',()=>$('ncE').select());
+function addNew(){
+  const n=$('ncN').value.trim();if(!n){$('ncN').focus();return}
+  const t=document.querySelector('input[name=type]:checked').value;
+  if(!db.cats[t].includes(n))db.cats[t].push(n);
+  db.emo=db.emo||{};db.emo[n]=firstG($('ncE').value)||ncEmo||'🏷️';
+  save();$('cat').value=n;$('newCat').style.display='none';chips();
+}
+$('ncOk').onclick=addNew;
+$('ncN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNew()}});
 $('cat').addEventListener('input',()=>chips());
 $('dchips').onclick=e=>{const sp=e.target.closest('span');if(!sp)return;const d=new Date();d.setDate(d.getDate()+(+sp.dataset.d));$('date').value=ymd(d)};
 document.querySelectorAll('input[name=type]').forEach(r=>r.onchange=chips);
