@@ -150,6 +150,19 @@ body{overscroll-behavior:none}
 .tools button{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:15px 14px;font-size:16px;color:var(--text);text-align:left;border:1px solid var(--line);border-radius:14px;min-height:54px}
 .tools .tag{margin:12px 2px 0!important;line-height:1.5}
 .ib{min-width:44px;min-height:44px}
+.opts small{display:block;font-size:11px;font-weight:400;color:var(--mute);margin-top:2px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer;min-height:56px}
+.wrow:first-child{border-top:0}
+.wrow.on{background:var(--bg);border-radius:10px}
+.wrow .we{font-size:24px;width:32px;text-align:center}
+.wrow .wn{flex:1;min-width:0}
+.wrow .wb{font-weight:700;white-space:nowrap}
+.wsum{display:flex;justify-content:space-between;padding:12px 6px 2px;border-top:2px solid var(--line);font-weight:700}
+.wbtns{display:flex;gap:8px;margin-top:10px}
+.wbtns button{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--bg);color:var(--text);font-size:15px;font-weight:600;cursor:pointer}
+.wfil{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;margin:0 0 8px;background:var(--card);border-radius:12px;font-size:14px}
+label.chk{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--text);cursor:pointer}
+label.chk input{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -168,6 +181,8 @@ body{overscroll-behavior:none}
       <div><small>В день</small><b id="sAvg">0</b></div>
     </div>
   </div>
+  <div class="card" id="wCard"><h2>Кошельки</h2><div id="wlist"></div><div class="wsum"><span>Всего денег</span><span id="wtot"></span></div><div class="wbtns"><button id="bTr">⇄ Перевод</button><button id="bWal">👛 Управлять</button></div></div>
+  <div class="wfil" id="wfil" style="display:none"></div>
   <div class="card" id="catsCard"><h2>На что ушли деньги</h2><div class="grid" id="cats"></div></div>
   <div class="card" id="accCard"><h2>Чем платил</h2><div id="accs"></div></div>
   <div id="list"></div>
@@ -220,6 +235,28 @@ body{overscroll-behavior:none}
   <div class="btns"><button type="button" class="cancel" id="rClose">Закрыть</button><button type="button" class="save" id="rAdd">Добавить</button></div>
 </div></dialog>
 
+<dialog id="tdlg"><div class="pad">
+  <h2 style="font-size:18px;color:var(--text)">Перевод между кошельками</h2>
+  <div class="f"><label>Откуда</label><select id="tFrom"></select></div>
+  <div class="f"><label>Куда</label><select id="tTo"></select></div>
+  <div class="f"><label>Сумма, €</label><input type="number" id="tAmt" inputmode="decimal" step="0.01" min="0" placeholder="0" style="font-size:26px;font-weight:700"></div>
+  <div class="f"><label>Дата</label><input type="date" id="tDate"></div>
+  <div class="f"><input type="text" id="tNote" placeholder="Заметка (необязательно)" autocomplete="off"></div>
+  <div class="tag" id="tInfo" style="min-height:18px"></div>
+  <div class="btns"><button type="button" class="del" id="tDel">🗑</button><button type="button" class="cancel" id="tClose">Отмена</button><button type="button" class="save" id="tSave">Перевести</button></div>
+</div></dialog>
+
+<dialog id="wdlg"><div class="pad">
+  <h2 style="font-size:18px;color:var(--text)">Кошельки</h2>
+  <div id="wmlist"></div>
+  <div class="sub" id="weTitle">Новый кошелёк</div>
+  <div style="display:flex;gap:8px" class="f"><input type="text" id="weE" placeholder="🙂" maxlength="8" style="width:64px;text-align:center;font-size:24px" autocomplete="off"><input type="text" id="weN" placeholder="Название, например: Monobank" autocomplete="off"></div>
+  <div class="f"><label>Сколько сейчас денег в кошельке, €</label><input type="number" id="weB" inputmode="decimal" step="0.01" placeholder="0"></div>
+  <div style="margin-bottom:12px"><label class="chk"><input type="checkbox" id="weU"> Можно платить в гривнах (пересчёт по курсу)</label></div>
+  <div class="btns"><button type="button" class="del" id="weDel">🗑</button><button type="button" class="cancel" id="wClose">Закрыть</button><button type="button" class="save" id="weSave">Добавить</button></div>
+  <div class="tag" style="margin-top:10px">Баланс считается сам: стартовая сумма + доходы − расходы ± переводы. Если кошелёк уже использовался, в архив он уходит вместе с историей.</div>
+</div></dialog>
+
 <dialog id="dlg">
   <form id="form" method="dialog">
     <div class="seg">
@@ -259,10 +296,17 @@ db=db||{items:[]};
 const ACCS=[{id:'card',n:'💳 Карта'},{id:'crypto',n:'₿ Крипта'},{id:'cash',n:'💵 Наличные'}];
 db.items.forEach(i=>{i.acc=i.acc||'card'});
 db.lastAcc=db.lastAcc||'card';db.rate=db.rate||0;
-const normC=d=>{d.cats=d.cats||{exp:CATS.exp.slice(),inc:CATS.inc.slice()};d.cats.exp=d.cats.exp||[];d.cats.inc=d.cats.inc||[];d.emo=d.emo||{};d.rec=d.rec||[];return d};
+const normC=d=>{d.cats=d.cats||{exp:CATS.exp.slice(),inc:CATS.inc.slice()};d.cats.exp=d.cats.exp||[];d.cats.inc=d.cats.inc||[];d.emo=d.emo||{};d.rec=d.rec||[];d.tr=d.tr||[];
+  if(!Array.isArray(d.wallets)||!d.wallets.length)d.wallets=ACCS.map(a=>({id:a.id,e:a.n.split(' ')[0],n:a.n.replace(/^\S+ /,''),open:0,uah:a.id==='card'}));
+  return d};
 normC(db);
 
-const accN=id=>(ACCS.find(a=>a.id===id)||ACCS[0]).n;
+const wal=id=>db.wallets.find(w=>w.id===id);
+const actW=()=>db.wallets.filter(w=>!w.arch);
+const wN=w=>`${w.e||'👛'} ${w.n}`;
+const accN=id=>{const w=wal(id);return w?wN(w):'👛 '+id};
+const r2=n=>Math.round(n*100)/100;
+function wbal(id){const w=wal(id);let b=w?(+w.open||0):0;db.items.forEach(i=>{if(i.acc===id)b+=i.type==='inc'?i.amount:-i.amount});db.tr.forEach(t=>{if(t.to===id)b+=t.amount;if(t.from===id)b-=t.amount});return r2(b)}
 // ---------- хранение: localStorage + IndexedDB + (необязательно) файл на диске ----------
 function storageOK(){try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}}
 const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('money',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
@@ -345,6 +389,7 @@ function status(){
 const $=id=>document.getElementById(id);
 let view=new Date();view.setDate(1);
 let editId=null;
+let wf=null;
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fmt=n=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' €';
@@ -403,14 +448,16 @@ function render(){
   $('catsCard').style.display=cs.length?'block':'none';
   $('cats').innerHTML=cs.map(([c,v])=>{const pv=prev.by[c]||0,d=v-pv;
     return `<div class="tile"><div class="e">${emo(c)}</div><div class="nm">${esc(c)}</div><div class="v">${fmt(v)}</div><div class="s">${Math.round(v/exp*100)}% · ${pv?`<span class="${d>0?'up':'down'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</span>`:'новое'}</div><div class="bar"><i style="width:${v/exp*100}%"></i></div></div>`}).join('');
-  renderCompare();
-  if(!items.length){$('list').innerHTML='<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить запись.</div>';return}
+  renderCompare();renderWallets();
+  const ent=items.filter(i=>!wf||i.acc===wf).concat(db.tr.filter(t=>t.date.startsWith(pre)&&(!wf||t.from===wf||t.to===wf)).map(t=>Object.assign({},t,{type:'tr'}))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  if(!ent.length){$('list').innerHTML='<div class="empty">Пока пусто.<br>Нажмите «+», чтобы добавить запись.</div>';return}
   let html='',last='';
-  items.forEach(i=>{
+  ent.forEach(i=>{
     if(i.date!==last){last=i.date;
       const d=new Date(i.date+'T00:00');
-      const dayTotal=items.filter(x=>x.date===i.date&&x.type==='exp').reduce((s,x)=>s+x.amount,0);
+      const dayTotal=ent.filter(x=>x.date===i.date&&x.type==='exp').reduce((s,x)=>s+x.amount,0);
       html+=`<div class="day"><span>${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',weekday:'long'})}</span><span>${dayTotal?'−'+fmt(dayTotal):''}</span></div>`}
+    if(i.type==='tr'){html+=`<div class="item tr" data-t="${i.id}"><div><div>⇄ Перевод</div><div class="n">${esc(accN(i.from))} → ${esc(accN(i.to))}${i.note?' · '+esc(i.note):''}</div><div class="tag">${dmy(i.date)}</div></div><div class="a">${fmt(i.amount)}</div></div>`;return}
     html+=`<div class="item" data-id="${i.id}"><div><div>${esc(i.cat)}</div>${i.note?`<div class="n">${esc(i.note)}</div>`:''}<div class="tag">${dmy(i.date)} · ${accN(i.acc)}${i.uah?` · ${fmtU(i.uah)} по ${i.rate}`:''}${i.recId?' · 🔁 постоянная':''}</div></div><div class="a ${i.type}">${i.type==='inc'?'+':'−'}${fmt(i.amount)}</div></div>`});
   $('list').innerHTML=html;
 }
@@ -432,8 +479,9 @@ function openForm(id){
   const today=new Date();
   $('date').value=it?it.date:(`${view.getFullYear()}-${pad(view.getMonth()+1)}`===ymd(today).slice(0,7)?ymd(today):ymd(view));
   $('del').style.display=it?'block':'none';
-  $('accOpts').innerHTML=ACCS.map(a=>`<label><input type="radio" name="acc" value="${a.id}"><span>${a.n}</span></label>`).join('');
-  document.querySelector(`input[name=acc][value=${it?it.acc:db.lastAcc}]`).checked=true;
+  const ws=actW().slice();if(it&&!ws.some(w=>w.id===it.acc)&&wal(it.acc))ws.push(wal(it.acc));
+  $('accOpts').innerHTML=ws.map(w=>`<label><input type="radio" name="acc" value="${esc(w.id)}"><span>${esc(w.e||'👛')} ${esc(w.n)}<small>${fmt(wbal(w.id))}</small></span></label>`).join('');
+  (document.querySelector(`input[name=acc][value="${it?it.acc:db.lastAcc}"]`)||document.querySelector('input[name=acc]')).checked=true;
   const isU=!!(it&&it.uah);
   document.querySelector(`input[name=ccy][value=${isU?'UAH':'EUR'}]`).checked=true;
   if(isU){$('amount').value=it.uah;$('rate').value=it.rate}else{$('rate').value=db.rate||''}
@@ -476,7 +524,7 @@ document.querySelectorAll('input[name=type]').forEach(r=>r.onchange=chips);
 const getAcc=()=>document.querySelector('input[name=acc]:checked').value;
 const getCcy=()=>document.querySelector('input[name=ccy]:checked').value;
 function syncForm(){
-  const card=getAcc()==='card';
+  const card=!!(wal(getAcc())&&wal(getAcc()).uah);
   $('ccyRow').style.display=card?'block':'none';
   if(!card)document.querySelector('input[name=ccy][value=EUR]').checked=true;
   const u=getCcy()==='UAH';
@@ -504,7 +552,7 @@ async function loadRate(){
 }
 document.addEventListener('change',e=>{if(e.target.name==='acc'||e.target.name==='ccy')syncForm()});
 $('amount').oninput=conv;$('rate').oninput=conv;$('rateBtn').onclick=loadRate;
-$('list').onclick=e=>{const el=e.target.closest('.item');if(el)openForm(+el.dataset.id)};
+$('list').onclick=e=>{const el=e.target.closest('.item');if(!el)return;if(el.dataset.t)openTr(+el.dataset.t);else openForm(+el.dataset.id)};
 $('form').onsubmit=e=>{
   e.preventDefault();
   const isU=getCcy()==='UAH',raw=Math.abs(parseFloat($('amount').value)||0),k=parseFloat($('rate').value)||0;
@@ -517,6 +565,98 @@ $('form').onsubmit=e=>{
   save();$('dlg').close();
   const d=new Date(rec.date+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);render();
 };
+// ----- кошельки и переводы -----
+function renderWallets(){
+  let tot=0;const rows=[];
+  db.wallets.forEach(w=>{const b=wbal(w.id);tot+=b;if(!w.arch||b!==0)rows.push(`<div class="wrow ${wf===w.id?'on':''}" data-w="${esc(w.id)}"><span class="we">${esc(w.e||'👛')}</span><span class="wn">${esc(w.n)}${w.arch?' <span class="tag">· архив</span>':''}</span><span class="wb ${b<0?'exp':''}">${fmt(b)}</span></div>`)});
+  $('wlist').innerHTML=rows.join('');$('wtot').textContent=fmt(r2(tot));
+  const w=wf&&wal(wf);if(wf&&!w)wf=null;
+  $('wfil').style.display=wf?'flex':'none';
+  if(wf)$('wfil').innerHTML=`<span style="flex:1">Показаны операции: ${esc(wN(w))}</span><button class="ib" aria-label="Сбросить">✕</button>`;
+}
+$('wlist').onclick=e=>{const r=e.target.closest('.wrow');if(!r)return;wf=wf===r.dataset.w?null:r.dataset.w;render()};
+$('wfil').onclick=()=>{wf=null;render()};
+let trId=null;
+function trInfo(){
+  if(trId){$('tInfo').textContent='';return}
+  const a=parseFloat($('tAmt').value)||0,f=$('tFrom').value,t=$('tTo').value;
+  $('tInfo').textContent=(a>0&&f&&t&&f!==t)?`После перевода: ${accN(f)} — ${fmt(r2(wbal(f)-a))}, ${accN(t)} — ${fmt(r2(wbal(t)+a))}`:'';
+}
+function openTr(id){
+  if(!id&&actW().length<2){alert('Для перевода нужно минимум два кошелька. Сначала добавьте ещё один.');editW(null);$('wdlg').showModal();return}
+  trId=id||null;const t=id?db.tr.find(x=>x.id===id):null;
+  const all=db.wallets.filter(w=>!w.arch||(t&&(t.from===w.id||t.to===w.id)));
+  const opts=all.map(w=>`<option value="${esc(w.id)}">${esc(wN(w))} · ${fmt(wbal(w.id))}</option>`).join('');
+  $('tFrom').innerHTML=opts;$('tTo').innerHTML=opts;
+  let from,to;
+  if(t){from=t.from;to=t.to}else{
+    from=(wf&&all.some(w=>w.id===wf)?wf:(all.some(w=>w.id===db.lastAcc)?db.lastAcc:all[0].id));
+    to=(all.find(w=>w.id!==from)||all[0]).id}
+  $('tFrom').value=from;$('tTo').value=to;
+  $('tAmt').value=t?t.amount:'';$('tNote').value=t?(t.note||''):'';
+  const today=new Date();
+  $('tDate').value=t?t.date:(mkey(view)===mkey(today)?ymd(today):ymd(view));
+  $('tDel').style.display=t?'block':'none';
+  $('tSave').textContent=t?'Сохранить':'Перевести';
+  trInfo();$('tdlg').showModal();
+  if(!t)setTimeout(()=>$('tAmt').focus(),50);
+}
+$('bTr').onclick=()=>openTr();
+$('tClose').onclick=()=>$('tdlg').close();
+['tFrom','tTo','tAmt'].forEach(k=>$(k).addEventListener('input',trInfo));
+$('tSave').onclick=()=>{
+  const a=r2(Math.abs(parseFloat($('tAmt').value)||0)),f=$('tFrom').value,t=$('tTo').value,d=$('tDate').value;
+  if(!a){$('tAmt').focus();return}
+  if(f===t){alert('Выберите два разных кошелька');return}
+  if(!d){$('tDate').focus();return}
+  const rec={from:f,to:t,amount:a,date:d,note:$('tNote').value.trim()};
+  if(trId)Object.assign(db.tr.find(x=>x.id===trId),rec);else{rec.id=Date.now();db.tr.push(rec)}
+  save();$("tdlg").close();
+  const dd=new Date(d+'T00:00');view=new Date(dd.getFullYear(),dd.getMonth(),1);render();
+};
+$('tDel').onclick=()=>{if(confirm('Удалить перевод?')){db.tr=db.tr.filter(x=>x.id!==trId);save();$('tdlg').close();render()}};
+let weId=null;
+const wUsed=id=>db.items.some(i=>i.acc===id)||db.tr.some(t=>t.from===id||t.to===id)||db.rec.some(r=>r.acc===id);
+function renderW(){
+  $('wmlist').innerHTML=db.wallets.map(w=>`<div class="wrow ${weId===w.id?'on':''}" data-w="${esc(w.id)}"><span class="we">${esc(w.e||'👛')}</span><span class="wn">${esc(w.n)}${w.arch?' <span class="tag">· в архиве</span>':''}</span><span class="wb">${fmt(wbal(w.id))}</span></div>`).join('')+'<div class="wrow" data-new="1"><span class="we">＋</span><span class="wn">Новый кошелёк</span></div>';
+}
+function editW(id){
+  weId=id||null;const w=id?wal(id):null;
+  $('weTitle').textContent=w?'Изменить кошелёк':'Новый кошелёк';
+  $('weE').value=w?(w.e||''):'👛';$('weN').value=w?w.n:'';$('weB').value=w?wbal(w.id):'';$('weU').checked=!!(w&&w.uah);
+  $('weSave').textContent=w?'Сохранить':'Добавить';
+  $('weDel').style.display=w?'block':'none';
+  if(w)$('weDel').textContent=w.arch?'↩︎':(wUsed(w.id)?'📦':'🗑');
+  renderW();
+}
+$('bWal').onclick=()=>{editW(null);$('wdlg').showModal()};
+$('wClose').onclick=()=>{$('wdlg').close();render()};
+$('wdlg').addEventListener('close',()=>render());
+$('wmlist').onclick=e=>{const r=e.target.closest('.wrow');if(!r)return;if(r.dataset.new)editW(null);else{editW(r.dataset.w);$('weN').scrollIntoView({block:'center',behavior:'smooth'})}};
+$('weSave').onclick=()=>{
+  const n=$('weN').value.trim();if(!n){$('weN').focus();return}
+  const e=firstG($('weE').value)||'👛',target=parseFloat($('weB').value)||0;
+  let w=weId?wal(weId):null;
+  if(!w){w={id:'w'+Date.now(),n,e,open:0,uah:false};db.wallets.push(w)}
+  const flow=wbal(w.id)-(+w.open||0);
+  w.n=n;w.e=e;w.uah=$('weU').checked;w.open=r2(target-flow);
+  save();render();editW(null);
+};
+$('weDel').onclick=()=>{
+  const w=wal(weId);if(!w)return;
+  if(w.arch){w.arch=false;save();render();editW(w.id);return}
+  if(actW().length<2){alert('Должен остаться хотя бы один кошелёк');return}
+  if(wUsed(w.id)){
+    if(!confirm(`В кошельке «${w.n}» есть операции, поэтому он уйдёт в архив: пропадёт из выбора, но история сохранится. Продолжить?`))return;
+    w.arch=true;
+  }else{
+    if(!confirm(`Удалить кошелёк «${w.n}»?`))return;
+    db.wallets=db.wallets.filter(x=>x.id!==w.id);
+  }
+  if(!wal(db.lastAcc)||wal(db.lastAcc).arch)db.lastAcc=actW()[0].id;
+  if(wf===w.id)wf=null;
+  save();render();editW(null);
+};
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
 $('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
 
@@ -524,7 +664,7 @@ function download(name,text,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 $('bCsv').onclick=()=>{
-  const rows=[['Дата','Тип','Категория','Сумма €','Сумма в ₴','Курс','Способ оплаты','Заметка'],...db.items.sort((a,b)=>a.date.localeCompare(b.date)).map(i=>[dmy(i.date),i.type==='inc'?'Доход':'Расход',i.cat,String(i.amount).replace('.',','),i.uah?String(i.uah).replace('.',','):'',i.rate?String(i.rate).replace('.',','):'',accN(i.acc).replace(/^\S+ /,''),i.note])];
+  const rows=[['Дата','Тип','Категория','Сумма €','Сумма в ₴','Курс','Способ оплаты','Заметка'],...db.items.sort((a,b)=>a.date.localeCompare(b.date)).map(i=>[dmy(i.date),i.type==='inc'?'Доход':'Расход',i.cat,String(i.amount).replace('.',','),i.uah?String(i.uah).replace('.',','):'',i.rate?String(i.rate).replace('.',','):'',accN(i.acc).replace(/^\S+ /,''),i.note]),...db.tr.map(t=>[dmy(t.date),'Перевод','',String(t.amount).replace('.',','),'','',(accN(t.from)+' → '+accN(t.to)).replace(/(^|→ )\S+ /g,'$1'),t.note||''])];
   download('расходы.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv');
 };
 $('bBackup').onclick=()=>{db.lastBackup=Date.now();save();download(`копия_расходов_${ymd(new Date())}.json`,JSON.stringify(db),'application/json')};
@@ -583,7 +723,7 @@ function applyRec(){
 }
 function renderRec(){
   $('cdl').innerHTML=[...new Set([...db.cats.exp,...db.cats.inc])].map(c=>`<option value="${esc(c)}">`).join('');
-  $('rAcc').innerHTML=ACCS.map(a=>`<option value="${a.id}">${a.n}</option>`).join('');
+  $('rAcc').innerHTML=actW().map(w=>`<option value="${esc(w.id)}">${esc(wN(w))}</option>`).join('');
   $('rlist').innerHTML=db.rec.length?db.rec.map(x=>`<div class="rrow"><div class="rt"><div>${emo(x.cat)} ${esc(x.cat)}${x.note?' · '+esc(x.note):''}</div><div class="tag">${x.type==='inc'?'+':'−'}${x.uah?fmtU(x.uah):fmt(x.amount)} · каждое ${x.day}-е число · ${accN(x.acc)}${x.on?'':' · ⏸ приостановлено'}</div></div><button class="ib" data-p="${x.id}" title="Пауза / включить">${x.on?'⏸':'▶️'}</button><button class="ib" data-x="${x.id}" title="Удалить">🗑</button></div>`).join(''):'<div class="empty" style="padding:14px">Пока нет постоянных трат</div>';
 }
 $('bRec').onclick=()=>{$('rDate').value=ymd(new Date());renderRec();$('rdlg').showModal()};
