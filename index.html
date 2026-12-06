@@ -163,6 +163,53 @@ body{overscroll-behavior:none}
 .wfil{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;margin:0 0 8px;background:var(--card);border-radius:12px;font-size:14px}
 label.chk{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;color:var(--text);cursor:pointer}
 label.chk input{width:22px;height:22px}
+
+/* ===== v7: красивый динамичный вид ===== */
+:root{--sh:0 6px 24px rgba(20,40,30,.08)}
+@media(prefers-color-scheme:dark){:root{--sh:0 6px 24px rgba(0,0,0,.35)}}
+body{background:radial-gradient(900px 360px at 50% -120px,rgba(47,125,91,.18),transparent 70%),var(--bg);background-attachment:fixed}
+.card{border-radius:20px;box-shadow:var(--sh)}
+.month{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.month h1{font-size:18px;letter-spacing:.01em}
+button{transition:transform .12s ease,opacity .12s}
+button:active{transform:scale(.96)}
+.item{border-radius:16px;box-shadow:var(--sh);transition:transform .12s}
+.item:active{transform:scale(.985)}
+.il{display:flex;align-items:center;gap:12px;min-width:0}
+.ic{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:21px}
+.item.tr .ic{background:rgba(37,99,235,.14)}
+.total{text-align:center;padding:8px 0 4px}
+.total small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.total .tb{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
+.sech{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px;font-size:15px;font-weight:700}
+.lnk{background:none;border:0;color:var(--accent);font-size:14px;font-weight:600;padding:8px 4px;min-height:40px;cursor:pointer}
+.wcar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 12px 18px;margin:0 -12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-top:14px}
+.wcar::-webkit-scrollbar{display:none}
+.wc{flex:0 0 76%;max-width:270px;min-height:136px;scroll-snap-align:center;border-radius:24px;padding:16px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 24px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;cursor:pointer;user-select:none}
+.wc.in{animation:pop .5s cubic-bezier(.2,.8,.2,1) backwards}
+.wc::after{content:"";position:absolute;right:-36px;top:-36px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.15);pointer-events:none}
+.wc::before{content:"";position:absolute;left:-30px;bottom:-50px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.wc.on{transform:translateY(-4px) scale(1.03);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent),0 16px 30px rgba(0,0,0,.28)}
+.wc:active{transform:scale(.97)}
+.wc .wt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;position:relative;z-index:1}
+.wc .we2{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 36px}
+.wc .wv{font-size:29px;font-weight:800;letter-spacing:-.01em;margin-top:12px;position:relative;z-index:1}
+.wc .ws{font-size:12px;opacity:.88;position:relative;z-index:1}
+.wc.add{background:none;color:var(--mute);border:2px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-basis:44%}
+.wc.add::after,.wc.add::before{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.qa button{border:0;background:var(--card);border-radius:20px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--text);box-shadow:var(--sh);min-height:84px;cursor:pointer}
+.qa i{font-style:normal;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff}
+.hero .big{font-size:42px;font-weight:800;letter-spacing:-.02em}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches span{width:38px;height:38px;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);transition:transform .15s}
+.swatches span.on{transform:scale(1.15);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--text)}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:92vw;background:#1d2a24;color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+.nav{border-radius:22px 22px 0 0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -171,6 +218,10 @@ label.chk input{width:22px;height:22px}
   <div class="month"><button id="prev" aria-label="Назад">‹</button><h1 id="mname"></h1><button id="next" aria-label="Вперёд">›</button><button id="bMore" aria-label="Меню">⋯</button></div>
   <div class="card" id="hsBanner" style="display:none;align-items:center;gap:10px;padding:12px 14px"><div style="flex:1;font-size:14px;line-height:1.35">📲 Добавьте «Расходы» на главный экран, чтобы открывать как приложение</div><button id="hsAdd" class="save" style="border:0;border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;cursor:pointer">Добавить</button><button id="hsX" class="ib" aria-label="Скрыть">✕</button></div>
   <div id="mv">
+  <div class="total"><small>Всего денег</small><div class="tb" id="wtot">0</div><small id="wcount" style="text-transform:none;letter-spacing:0"></small></div>
+  <div class="sech"><span>Мои кошельки</span><button class="lnk" id="bWal">Управлять ›</button></div>
+  <div class="wcar" id="wcar"></div>
+  <div class="qa"><button id="qExp"><i style="background:linear-gradient(135deg,#e5484d,#f97316)">−</i>Расход</button><button id="qInc"><i style="background:linear-gradient(135deg,#2f7d5b,#43b581)">+</i>Пополнить</button><button id="bTr"><i style="background:linear-gradient(135deg,#2563eb,#60a5fa)">⇄</i>Перевод</button></div>
   <div class="card hero">
     <small id="heroL">Потрачено</small>
     <div class="big exp" id="sExpBig">0</div>
@@ -181,7 +232,6 @@ label.chk input{width:22px;height:22px}
       <div><small>В день</small><b id="sAvg">0</b></div>
     </div>
   </div>
-  <div class="card" id="wCard"><h2>Кошельки</h2><div id="wlist"></div><div class="wsum"><span>Всего денег</span><span id="wtot"></span></div><div class="wbtns"><button id="bTr">⇄ Перевод</button><button id="bWal">👛 Управлять</button></div></div>
   <div class="wfil" id="wfil" style="display:none"></div>
   <div class="card" id="catsCard"><h2>На что ушли деньги</h2><div class="grid" id="cats"></div></div>
   <div class="card" id="accCard"><h2>Чем платил</h2><div id="accs"></div></div>
@@ -194,6 +244,8 @@ label.chk input{width:22px;height:22px}
   </div>
 </div>
 <nav class="nav"><button id="tM" class="on"><span>📊</span>Месяц</button><button class="plus" id="fab" aria-label="Добавить запись">+</button><button id="tC"><span>📈</span>Сравнение</button></nav>
+
+<div id="toast"></div>
 
 <dialog id="mdlg"><div class="pad">
   <h2 style="font-size:18px;color:var(--text)">Меню</h2>
@@ -251,6 +303,7 @@ label.chk input{width:22px;height:22px}
   <div id="wmlist"></div>
   <div class="sub" id="weTitle">Новый кошелёк</div>
   <div style="display:flex;gap:8px" class="f"><input type="text" id="weE" placeholder="🙂" maxlength="8" style="width:64px;text-align:center;font-size:24px" autocomplete="off"><input type="text" id="weN" placeholder="Название, например: Monobank" autocomplete="off"></div>
+  <div class="f"><label>Цвет карточки</label><div class="swatches" id="weC"></div></div>
   <div class="f"><label>Сколько сейчас денег в кошельке, €</label><input type="number" id="weB" inputmode="decimal" step="0.01" placeholder="0"></div>
   <div style="margin-bottom:12px"><label class="chk"><input type="checkbox" id="weU"> Можно платить в гривнах (пересчёт по курсу)</label></div>
   <div class="btns"><button type="button" class="del" id="weDel">🗑</button><button type="button" class="cancel" id="wClose">Закрыть</button><button type="button" class="save" id="weSave">Добавить</button></div>
@@ -261,7 +314,7 @@ label.chk input{width:22px;height:22px}
   <form id="form" method="dialog">
     <div class="seg">
       <label><input type="radio" name="type" value="exp" checked><span>Расход</span></label>
-      <label><input type="radio" name="type" value="inc"><span>Доход</span></label>
+      <label><input type="radio" name="type" value="inc"><span>Пополнение</span></label>
     </div>
     <div class="fbody">
     <div class="f"><label>Способ оплаты</label><div class="opts" id="accOpts"></div></div>
@@ -457,8 +510,8 @@ function render(){
       const d=new Date(i.date+'T00:00');
       const dayTotal=ent.filter(x=>x.date===i.date&&x.type==='exp').reduce((s,x)=>s+x.amount,0);
       html+=`<div class="day"><span>${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',weekday:'long'})}</span><span>${dayTotal?'−'+fmt(dayTotal):''}</span></div>`}
-    if(i.type==='tr'){html+=`<div class="item tr" data-t="${i.id}"><div><div>⇄ Перевод</div><div class="n">${esc(accN(i.from))} → ${esc(accN(i.to))}${i.note?' · '+esc(i.note):''}</div><div class="tag">${dmy(i.date)}</div></div><div class="a">${fmt(i.amount)}</div></div>`;return}
-    html+=`<div class="item" data-id="${i.id}"><div><div>${esc(i.cat)}</div>${i.note?`<div class="n">${esc(i.note)}</div>`:''}<div class="tag">${dmy(i.date)} · ${accN(i.acc)}${i.uah?` · ${fmtU(i.uah)} по ${i.rate}`:''}${i.recId?' · 🔁 постоянная':''}</div></div><div class="a ${i.type}">${i.type==='inc'?'+':'−'}${fmt(i.amount)}</div></div>`});
+    if(i.type==='tr'){html+=`<div class="item tr" data-t="${i.id}"><div class="il"><span class="ic">⇄</span><div><div>Перевод</div><div class="n">${esc(accN(i.from))} → ${esc(accN(i.to))}${i.note?' · '+esc(i.note):''}</div><div class="tag">${dmy(i.date)}</div></div></div><div class="a">${fmt(i.amount)}</div></div>`;return}
+    html+=`<div class="item" data-id="${i.id}"><div class="il"><span class="ic">${emo(i.cat)}</span><div><div>${esc(i.cat)}</div>${i.note?`<div class="n">${esc(i.note)}</div>`:''}<div class="tag">${dmy(i.date)} · ${accN(i.acc)}${i.uah?` · ${fmtU(i.uah)} по ${i.rate}`:''}${i.recId?' · 🔁 постоянная':''}</div></div></div><div class="a ${i.type}">${i.type==='inc'?'+':'−'}${fmt(i.amount)}</div></div>`});
   $('list').innerHTML=html;
 }
 
@@ -469,10 +522,10 @@ function chips(){
   const cur=$('cat').value.trim();
   $('chips').innerHTML=all.map(c=>`<span data-c="${esc(c)}" class="${c===cur?'on':''}">${emo(c)} ${esc(c)}</span>`).join('')+'<span data-new="1">＋ Новая</span>';
 }
-function openForm(id){
+function openForm(id,pre){
   editId=id||null;
   const it=id?db.items.find(i=>i.id===id):null;
-  document.querySelector(`input[name=type][value=${it?it.type:'exp'}]`).checked=true;
+  document.querySelector(`input[name=type][value=${it?it.type:((pre&&pre.type)||'exp')}]`).checked=true;
   $('amount').value=it?it.amount:'';
   $('cat').value=it?it.cat:'';
   $('note').value=it?it.note:'';
@@ -481,7 +534,7 @@ function openForm(id){
   $('del').style.display=it?'block':'none';
   const ws=actW().slice();if(it&&!ws.some(w=>w.id===it.acc)&&wal(it.acc))ws.push(wal(it.acc));
   $('accOpts').innerHTML=ws.map(w=>`<label><input type="radio" name="acc" value="${esc(w.id)}"><span>${esc(w.e||'👛')} ${esc(w.n)}<small>${fmt(wbal(w.id))}</small></span></label>`).join('');
-  (document.querySelector(`input[name=acc][value="${it?it.acc:db.lastAcc}"]`)||document.querySelector('input[name=acc]')).checked=true;
+  (document.querySelector(`input[name=acc][value="${it?it.acc:((pre&&pre.acc)||db.lastAcc)}"]`)||document.querySelector('input[name=acc]')).checked=true;
   const isU=!!(it&&it.uah);
   document.querySelector(`input[name=ccy][value=${isU?'UAH':'EUR'}]`).checked=true;
   if(isU){$('amount').value=it.uah;$('rate').value=it.rate}else{$('rate').value=db.rate||''}
@@ -489,7 +542,7 @@ function openForm(id){
   if(!isU&&!it)loadRate();
   if(!it)setTimeout(()=>$('amount').focus(),50);
 }
-$('fab').onclick=()=>openForm();
+$('fab').onclick=()=>openForm(null,{acc:wf});
 $('cancel').onclick=()=>$('dlg').close();
 $('del').onclick=()=>{if(confirm('Удалить запись?')){db.items=db.items.filter(i=>i.id!==editId);save();$('dlg').close();render()}};
 $('chips').onclick=e=>{
@@ -564,18 +617,49 @@ $('form').onsubmit=e=>{
   if(!db.cats[rec.type].includes(rec.cat))db.cats[rec.type].push(rec.cat);
   save();$('dlg').close();
   const d=new Date(rec.date+'T00:00');view=new Date(d.getFullYear(),d.getMonth(),1);render();
+  toast((rec.type==='inc'?'＋ Пополнение ':'− Расход ')+fmt(rec.amount)+' · '+accN(rec.acc)+': '+fmt(wbal(rec.acc)));
 };
 // ----- кошельки и переводы -----
+const GR=[['#2f7d5b','#43b581'],['#2563eb','#60a5fa'],['#7c3aed','#a78bfa'],['#db2777','#f472b6'],['#ea580c','#fb923c'],['#0891b2','#22d3ee'],['#475569','#94a3b8'],['#ca8a04','#facc15']];
+const DEFC={card:1,crypto:4,cash:0};
+const wci=w=>w.c!=null?w.c:(DEFC[w.id]!=null?DEFC[w.id]:(2+db.wallets.indexOf(w))%GR.length);
+const wgrad=w=>{const g=GR[wci(w)%GR.length];return `linear-gradient(135deg,${g[0]},${g[1]})`};
+let firstW=true;
+function animNum(el,to){
+  const from=el._v!=null?el._v:0;el._v=to;
+  if(from===to||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){el.textContent=fmt(to);return}
+  const t0=performance.now(),D=600;cancelAnimationFrame(el._r);
+  const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step)};
+  el._r=requestAnimationFrame(step);
+  setTimeout(()=>{if(el._v===to)el.textContent=fmt(to)},D+120);
+}
+let toastT=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+const hap=()=>{try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred('light')}catch(e){}};
 function renderWallets(){
-  let tot=0;const rows=[];
-  db.wallets.forEach(w=>{const b=wbal(w.id);tot+=b;if(!w.arch||b!==0)rows.push(`<div class="wrow ${wf===w.id?'on':''}" data-w="${esc(w.id)}"><span class="we">${esc(w.e||'👛')}</span><span class="wn">${esc(w.n)}${w.arch?' <span class="tag">· архив</span>':''}</span><span class="wb ${b<0?'exp':''}">${fmt(b)}</span></div>`)});
-  $('wlist').innerHTML=rows.join('');$('wtot').textContent=fmt(r2(tot));
+  const pre=mkey(view);let tot=0,n=0;const cards=[];
+  db.wallets.forEach(w=>{
+    const b=wbal(w.id);tot+=b;if(w.arch&&b===0)return;n++;
+    let ex=0,inc=0;db.items.forEach(i=>{if(i.acc===w.id&&i.date.startsWith(pre)){if(i.type==='inc')inc+=i.amount;else ex+=i.amount}});
+    const st=(ex||inc)?('за месяц: '+(inc?'+'+fmt(inc):'')+(inc&&ex?' · ':'')+(ex?'−'+fmt(ex):'')):'за месяц без движения';
+    cards.push(`<div class="wc ${wf===w.id?'on':''} ${firstW?'in':''}" data-w="${esc(w.id)}" style="background:${wgrad(w)};animation-delay:${cards.length*70}ms"><div class="wt"><span class="we2">${esc(w.e||'👛')}</span><span>${esc(w.n)}${w.arch?' · архив':''}</span></div><div><div class="wv">${fmt(b)}</div><div class="ws">${st}</div></div></div>`);
+  });
+  cards.push('<div class="wc add" data-add="1">＋ Новый кошелёк</div>');
+  const car=$('wcar'),sl=car.scrollLeft;car.innerHTML=cards.join('');car.scrollLeft=sl;firstW=false;
+  animNum($('wtot'),r2(tot));
+  $('wcount').textContent=n+' '+(n%10===1&&n!==11?'кошелёк':(n%10>=2&&n%10<=4&&(n<10||n>20)?'кошелька':'кошельков'));
   const w=wf&&wal(wf);if(wf&&!w)wf=null;
   $('wfil').style.display=wf?'flex':'none';
   if(wf)$('wfil').innerHTML=`<span style="flex:1">Показаны операции: ${esc(wN(w))}</span><button class="ib" aria-label="Сбросить">✕</button>`;
 }
-$('wlist').onclick=e=>{const r=e.target.closest('.wrow');if(!r)return;wf=wf===r.dataset.w?null:r.dataset.w;render()};
+$('wcar').onclick=e=>{
+  const c=e.target.closest('.wc');if(!c)return;hap();
+  if(c.dataset.add){editW(null);$('wdlg').showModal();return}
+  wf=wf===c.dataset.w?null:c.dataset.w;render();
+};
 $('wfil').onclick=()=>{wf=null;render()};
+$('qExp').onclick=()=>{hap();openForm(null,{type:'exp',acc:wf})};
+$('qInc').onclick=()=>{hap();openForm(null,{type:'inc',acc:wf})};
 let trId=null;
 function trInfo(){
   if(trId){$('tInfo').textContent='';return}
@@ -613,9 +697,12 @@ $('tSave').onclick=()=>{
   if(trId)Object.assign(db.tr.find(x=>x.id===trId),rec);else{rec.id=Date.now();db.tr.push(rec)}
   save();$("tdlg").close();
   const dd=new Date(d+'T00:00');view=new Date(dd.getFullYear(),dd.getMonth(),1);render();
+  toast('⇄ '+fmt(a)+' · '+accN(f)+' → '+accN(t));
 };
 $('tDel').onclick=()=>{if(confirm('Удалить перевод?')){db.tr=db.tr.filter(x=>x.id!==trId);save();$('tdlg').close();render()}};
-let weId=null;
+let weId=null,weCsel=0;
+function renderSw(){$('weC').innerHTML=GR.map((g,i)=>`<span data-c="${i}" class="${i===weCsel?'on':''}" style="background:linear-gradient(135deg,${g[0]},${g[1]})"></span>`).join('')}
+$('weC').onclick=e=>{const sp=e.target.closest('span');if(!sp)return;weCsel=+sp.dataset.c;renderSw()};
 const wUsed=id=>db.items.some(i=>i.acc===id)||db.tr.some(t=>t.from===id||t.to===id)||db.rec.some(r=>r.acc===id);
 function renderW(){
   $('wmlist').innerHTML=db.wallets.map(w=>`<div class="wrow ${weId===w.id?'on':''}" data-w="${esc(w.id)}"><span class="we">${esc(w.e||'👛')}</span><span class="wn">${esc(w.n)}${w.arch?' <span class="tag">· в архиве</span>':''}</span><span class="wb">${fmt(wbal(w.id))}</span></div>`).join('')+'<div class="wrow" data-new="1"><span class="we">＋</span><span class="wn">Новый кошелёк</span></div>';
@@ -624,6 +711,7 @@ function editW(id){
   weId=id||null;const w=id?wal(id):null;
   $('weTitle').textContent=w?'Изменить кошелёк':'Новый кошелёк';
   $('weE').value=w?(w.e||''):'👛';$('weN').value=w?w.n:'';$('weB').value=w?wbal(w.id):'';$('weU').checked=!!(w&&w.uah);
+  weCsel=w?wci(w):Math.max(0,GR.findIndex((_,i)=>!db.wallets.some(x=>wci(x)===i)));renderSw();
   $('weSave').textContent=w?'Сохранить':'Добавить';
   $('weDel').style.display=w?'block':'none';
   if(w)$('weDel').textContent=w.arch?'↩︎':(wUsed(w.id)?'📦':'🗑');
@@ -639,8 +727,8 @@ $('weSave').onclick=()=>{
   let w=weId?wal(weId):null;
   if(!w){w={id:'w'+Date.now(),n,e,open:0,uah:false};db.wallets.push(w)}
   const flow=wbal(w.id)-(+w.open||0);
-  w.n=n;w.e=e;w.uah=$('weU').checked;w.open=r2(target-flow);
-  save();render();editW(null);
+  w.n=n;w.e=e;w.c=weCsel;w.uah=$('weU').checked;w.open=r2(target-flow);
+  save();render();editW(null);toast('Кошелёк «'+n+'» сохранён');
 };
 $('weDel').onclick=()=>{
   const w=wal(weId);if(!w)return;
