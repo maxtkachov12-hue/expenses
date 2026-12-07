@@ -359,8 +359,10 @@ db.lastAcc=db.lastAcc||'card';db.rate=db.rate||0;
 const normC=d=>{d.cats=d.cats||{exp:CATS.exp.slice(),inc:CATS.inc.slice()};d.cats.exp=d.cats.exp||[];d.cats.inc=d.cats.inc||[];d.emo=d.emo||{};d.rec=d.rec||[];d.tr=d.tr||[];
   if(!Array.isArray(d.wallets)||!d.wallets.length)d.wallets=ACCS.map(a=>({id:a.id,e:a.n.split(' ')[0],n:a.n.replace(/^\S+ /,''),open:0,uah:a.id==='card'}));
   if(!d.v8){d.v8=1;d.lastAcc='ext'}
+  if(!d.v9){d.v9=1;(d.items||[]).forEach(i=>{i.acc='ext'});d.wallets.forEach(w=>{w.open=0})}
   return d};
 normC(db);
+try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
 
 const wal=id=>db.wallets.find(w=>w.id===id);
 const actW=()=>db.wallets.filter(w=>!w.arch);
